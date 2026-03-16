@@ -899,6 +899,7 @@ describe("agent event handler", () => {
     it("suppresses chat output when primary is undefined but sourceRunId has isHeartbeat: true", () => {
       const {
         broadcast,
+        chatRunState,
         handler,
         nowSpy: _nowSpy,
       } = createHarness({
@@ -921,21 +922,27 @@ describe("agent event handler", () => {
         isHeartbeat: true,
         verboseLevel: "off",
       });
-      // Primary run is not registered (undefined) - this is Case 2
+      // Set up chat-link mapping: source-run -> client-run
+      // This creates the scenario where evt.runId="source-run" but clientRunId="client-run"
+      // and shouldHideHeartbeatChatOutput("client-run", "source-run") is called
+      chatRunState.registry.add("source-run", {
+        sessionKey: "session-source",
+        clientRunId: "client-run",
+      });
 
+      // Pass evt.runId = "source-run", which triggers the sourceRunId path
       handler({
-        runId: "client-run",
+        runId: "source-run",
         seq: 1,
         stream: "assistant",
         ts: Date.now(),
         data: {
           text: "HEARTBEAT_OK some text",
         },
-        // sourceRunId has isHeartbeat: true, should suppress
-        sourceRunId: "source-run",
+        // No sourceRunId field in event - it's derived from evt.runId via chat-link
       });
 
-      // Should be suppressed - sourceRunId has isHeartbeat: true (Case 2)
+      // Should be suppressed - sourceRunId (derived from evt.runId) has isHeartbeat: true (Case 2)
       expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
     });
   });
