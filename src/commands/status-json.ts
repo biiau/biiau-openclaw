@@ -27,7 +27,8 @@ export async function statusJsonCommand(
     config: scan.cfg,
     sourceConfig: scan.sourceConfig,
     deep: false,
-    includeFilesystem: true,
+    // Keep the default JSON status path lightweight for startup-sensitive calls.
+    includeFilesystem: opts.deep === true,
     includeChannelSecurity: true,
   });
 
