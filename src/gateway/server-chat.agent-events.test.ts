@@ -827,15 +827,18 @@ describe("agent event handler", () => {
       const { broadcast, chatRunState, handler } = createHarness({
         now: 2_000,
       });
-      chatRunState.registry.add("run-interactive", {
-        sessionKey: "session-interactive",
-        clientRunId: "client-interactive",
-      });
-      // Explicitly set isHeartbeat to false - this is an interactive user message
+      // Register the context under the SAME runId that handler will receive
+      // This makes getAgentRunContext(return that runId) return { isHeartbeat: false }
+      // which triggers Case 1: primary && primary.isHeartbeat === false
       registerAgentRunContext("run-interactive", {
         sessionKey: "session-interactive",
         isHeartbeat: false,
         verboseLevel: "off",
+      });
+      // Also add to chat registry for completeness
+      chatRunState.registry.add("run-interactive", {
+        sessionKey: "session-interactive",
+        clientRunId: "run-interactive",
       });
 
       handler({
@@ -848,7 +851,7 @@ describe("agent event handler", () => {
         },
       });
 
-      // Should NOT be suppressed - this is an interactive user message
+      // Should NOT be suppressed - this is Case 1: primary.isHeartbeat === false
       expect(chatBroadcastCalls(broadcast)).toHaveLength(1);
     });
 
@@ -856,7 +859,8 @@ describe("agent event handler", () => {
       const { broadcast, chatRunState, handler } = createHarness({
         now: 2_000,
       });
-      // Register without explicitly setting isHeartbeat
+      // Register without explicitly setting isHeartbeat (undefined)
+      // This triggers Case 3 where primary exists but isHeartbeat is undefined
       registerAgentRunContext("run-untagged", {
         sessionKey: "session-untagged",
         verboseLevel: "off",
@@ -864,7 +868,7 @@ describe("agent event handler", () => {
       });
       chatRunState.registry.add("run-untagged", {
         sessionKey: "session-untagged",
-        clientRunId: "client-untagged",
+        clientRunId: "run-untagged",
       });
 
       handler({
