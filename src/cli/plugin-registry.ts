@@ -69,13 +69,14 @@ function resolveConfiguredChannelPluginIds(params: {
   })
     .plugins.filter((plugin) => plugin.channels.length > 0)
     .filter((plugin) => configuredChannelIds.has(plugin.id))
-    .filter((plugin) =>
-      resolveEffectiveEnableState({
-        id: plugin.id,
-        origin: plugin.origin,
-        config: normalizedPlugins,
-        rootConfig: params.config,
-      }).enabled,
+    .filter(
+      (plugin) =>
+        resolveEffectiveEnableState({
+          id: plugin.id,
+          origin: plugin.origin,
+          config: normalizedPlugins,
+          rootConfig: params.config,
+        }).enabled,
     )
     .map((plugin) => plugin.id);
 }

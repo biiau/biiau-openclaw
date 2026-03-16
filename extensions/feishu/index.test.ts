@@ -47,11 +47,12 @@ describe("feishu plugin register", () => {
   it("registers the Feishu channel, tools, and subagent hooks", async () => {
     const { default: plugin } = await import("./index.js");
     const registerChannel = vi.fn();
+    const runtime = {} as OpenClawPluginApi["runtime"];
     const api = createTestPluginApi({
       id: "feishu",
       name: "Feishu",
       source: "test",
-      runtime: { log: vi.fn() },
+      runtime,
       registerChannel,
       config: {},
       registrationMode: "full",

@@ -626,11 +626,13 @@ describe("loadPluginManifestRegistry", () => {
     });
 
     expect(
-      fs.realpathSync(first.plugins.find((plugin) => plugin.id === "matrix")?.rootDir ?? ""),
-    ).toBe(fs.realpathSync(matrixA));
+      fs.realpathSync.native(first.plugins.find((plugin) => plugin.id === "matrix")?.rootDir ?? ""),
+    ).toBe(fs.realpathSync.native(matrixA));
     expect(
-      fs.realpathSync(second.plugins.find((plugin) => plugin.id === "matrix")?.rootDir ?? ""),
-    ).toBe(fs.realpathSync(matrixB));
+      fs.realpathSync.native(
+        second.plugins.find((plugin) => plugin.id === "matrix")?.rootDir ?? "",
+      ),
+    ).toBe(fs.realpathSync.native(matrixB));
   });
 
   it("does not reuse cached load-path manifests across env home changes", () => {
@@ -683,10 +685,10 @@ describe("loadPluginManifestRegistry", () => {
     });
 
     expect(
-      fs.realpathSync(first.plugins.find((plugin) => plugin.id === "demo")?.rootDir ?? ""),
-    ).toBe(fs.realpathSync(demoA));
+      fs.realpathSync.native(first.plugins.find((plugin) => plugin.id === "demo")?.rootDir ?? ""),
+    ).toBe(fs.realpathSync.native(demoA));
     expect(
-      fs.realpathSync(second.plugins.find((plugin) => plugin.id === "demo")?.rootDir ?? ""),
-    ).toBe(fs.realpathSync(demoB));
+      fs.realpathSync.native(second.plugins.find((plugin) => plugin.id === "demo")?.rootDir ?? ""),
+    ).toBe(fs.realpathSync.native(demoB));
   });
 });
