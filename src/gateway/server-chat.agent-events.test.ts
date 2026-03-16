@@ -824,7 +824,11 @@ describe("agent event handler", () => {
 
   describe("resolveHeartbeatContext behavior", () => {
     it("does NOT suppress chat output when isHeartbeat is explicitly false (interactive user)", () => {
-      const { broadcast, handler } = createHarness({
+      const {
+        broadcast,
+        handler,
+        nowSpy: _nowSpy,
+      } = createHarness({
         now: 2_000,
         resolveSessionKeyForRun: (runId) => {
           if (runId === "run-interactive") {
@@ -857,7 +861,11 @@ describe("agent event handler", () => {
     });
 
     it("does NOT suppress when primary isHeartbeat is undefined (untagged run)", () => {
-      const { broadcast, handler } = createHarness({
+      const {
+        broadcast,
+        handler,
+        nowSpy: _nowSpy,
+      } = createHarness({
         now: 2_000,
         resolveSessionKeyForRun: (runId) => {
           if (runId === "run-untagged") {
