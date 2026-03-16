@@ -23,9 +23,15 @@ function resolveHeartbeatAckMaxChars(): number {
 function resolveHeartbeatContext(runId: string, sourceRunId?: string) {
   const primary = getAgentRunContext(runId);
 
-  // If primary run is NOT a heartbeat, this is an interactive user message
+  // Case 1: run exists but is explicitly marked as NOT a heartbeat → interactive user message
   // Don't hide output - user is actively communicating
-  if (!primary?.isHeartbeat) {
+  if (primary && primary.isHeartbeat === false) {
+    return primary;
+  }
+
+  // Case 2: run is not registered (undefined) → return primary, skip sourceRunId check
+  // An unregistered run should never be treated as a heartbeat
+  if (!primary) {
     return primary;
   }
 
