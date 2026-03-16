@@ -821,4 +821,64 @@ describe("agent event handler", () => {
       "Disk usage crossed 95 percent on /data and needs cleanup now.",
     );
   });
+
+  describe("resolveHeartbeatContext behavior", () => {
+    it("does NOT suppress chat output when isHeartbeat is explicitly false (interactive user)", () => {
+      const { broadcast, chatRunState, handler } = createHarness({
+        now: 2_000,
+      });
+      chatRunState.registry.add("run-interactive", {
+        sessionKey: "session-interactive",
+        clientRunId: "client-interactive",
+      });
+      // Explicitly set isHeartbeat to false - this is an interactive user message
+      registerAgentRunContext("run-interactive", {
+        sessionKey: "session-interactive",
+        isHeartbeat: false,
+        verboseLevel: "off",
+      });
+
+      handler({
+        runId: "run-interactive",
+        seq: 1,
+        stream: "assistant",
+        ts: Date.now(),
+        data: {
+          text: "Hello user!",
+        },
+      });
+
+      // Should NOT be suppressed - this is an interactive user message
+      expect(chatBroadcastCalls(broadcast)).toHaveLength(1);
+    });
+
+    it("does NOT suppress when primary isHeartbeat is undefined (untagged run)", () => {
+      const { broadcast, chatRunState, handler } = createHarness({
+        now: 2_000,
+      });
+      // Register without explicitly setting isHeartbeat
+      registerAgentRunContext("run-untagged", {
+        sessionKey: "session-untagged",
+        verboseLevel: "off",
+        // isHeartbeat is undefined (not set)
+      });
+      chatRunState.registry.add("run-untagged", {
+        sessionKey: "session-untagged",
+        clientRunId: "client-untagged",
+      });
+
+      handler({
+        runId: "run-untagged",
+        seq: 1,
+        stream: "assistant",
+        ts: Date.now(),
+        data: {
+          text: "Some response",
+        },
+      });
+
+      // Should NOT be suppressed - untagged runs are treated as interactive
+      expect(chatBroadcastCalls(broadcast)).toHaveLength(1);
+    });
+  });
 });
