@@ -4,17 +4,17 @@ import * as discordSdk from "openclaw/plugin-sdk/discord";
 import * as imessageSdk from "openclaw/plugin-sdk/imessage";
 import * as lineSdk from "openclaw/plugin-sdk/line";
 import * as msteamsSdk from "openclaw/plugin-sdk/msteams";
+import * as nostrSdk from "openclaw/plugin-sdk/nostr";
 import * as signalSdk from "openclaw/plugin-sdk/signal";
 import * as slackSdk from "openclaw/plugin-sdk/slack";
 import * as telegramSdk from "openclaw/plugin-sdk/telegram";
 import * as whatsappSdk from "openclaw/plugin-sdk/whatsapp";
 import { describe, expect, it } from "vitest";
-// @ts-ignore
-import { pluginSdkSubpaths } from "../../scripts/lib/plugin-sdk-entries.mjs";
+import { pluginSdkSubpaths } from "./entrypoints.js";
 
 const importPluginSdkSubpath = (specifier: string) => import(/* @vite-ignore */ specifier);
 
-const bundledExtensionSubpathLoaders = (pluginSdkSubpaths as string[]).map((id) => ({
+const bundledExtensionSubpathLoaders = pluginSdkSubpaths.map((id: string) => ({
   id,
   load: () => importPluginSdkSubpath(`openclaw/plugin-sdk/${id}`),
 }));
@@ -92,6 +92,11 @@ describe("plugin-sdk subpath exports", () => {
     expect(typeof msteamsSdk.loadOutboundMediaFromUrl).toBe("function");
     expect(typeof msteamsSdk.msteamsSetupWizard).toBe("object");
     expect(typeof msteamsSdk.msteamsSetupAdapter).toBe("object");
+  });
+
+  it("exports Nostr helpers", () => {
+    expect(typeof nostrSdk.nostrSetupWizard).toBe("object");
+    expect(typeof nostrSdk.nostrSetupAdapter).toBe("object");
   });
 
   it("exports Google Chat helpers", async () => {

@@ -10,7 +10,7 @@ import {
   buildPluginSdkPackageExports,
   buildPluginSdkSpecifiers,
   pluginSdkEntrypoints,
-} from "../../scripts/lib/plugin-sdk-entries.mjs";
+} from "./entrypoints.js";
 import * as sdk from "./index.js";
 
 const pluginSdkSpecifiers = buildPluginSdkSpecifiers();
@@ -176,9 +176,7 @@ describe("plugin-sdk exports", () => {
 
       const { default: importResults } = await import(pathToFileURL(consumerEntry).href);
       expect(importResults).toEqual(
-        Object.fromEntries(
-          (pluginSdkSpecifiers as string[]).map((specifier) => [specifier, "object"]),
-        ),
+        Object.fromEntries(pluginSdkSpecifiers.map((specifier: string) => [specifier, "object"])),
       );
     } finally {
       await fs.rm(outDir, { recursive: true, force: true });
