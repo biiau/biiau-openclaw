@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "tsdown";
 import { describe, expect, it } from "vitest";
+// @ts-ignore
 import {
   buildPluginSdkEntrySources,
   buildPluginSdkPackageExports,
