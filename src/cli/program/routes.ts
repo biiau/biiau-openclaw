@@ -34,8 +34,8 @@ const routeHealth: RouteSpec = {
 
 const routeStatus: RouteSpec = {
   match: (path) => path[0] === "status",
-  // `status --json` can defer channel plugin loading until config/env inspection
-  // proves it is needed, which keeps the fast-path startup lightweight.
+  // `status --json` can defer channel plugin loading until config is resolved, which keeps
+  // the fast-path startup lightweight and lets status scope plugin loading to configured channels.
   loadPlugins: (argv) => !hasFlag(argv, "--json"),
   run: async (argv) => {
     const json = hasFlag(argv, "--json");

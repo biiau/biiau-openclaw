@@ -274,10 +274,12 @@ async function maybeConfigureDmPolicies(params: {
   resolveAdapter?: (channel: ChannelChoice) => ChannelSetupFlowAdapter | undefined;
 }): Promise<OpenClawConfig> {
   const { selection, prompter, accountIdsByChannel } = params;
-  const resolve = params.resolveAdapter ?? (() => undefined);
-  const dmPolicies = selection
-    .map((channel) => resolve(channel)?.dmPolicy)
-    .filter(Boolean) as ChannelSetupDmPolicy[];
+  const resolve = params.resolveAdapter;
+  const dmPolicies = resolve
+    ? (selection
+        .map((channel) => resolve(channel)?.dmPolicy)
+        .filter(Boolean) as ChannelSetupDmPolicy[])
+    : [];
   if (dmPolicies.length === 0) {
     return params.cfg;
   }

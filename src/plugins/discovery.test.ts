@@ -16,6 +16,10 @@ function makeTempDir() {
 
 const mkdirSafe = mkdirSafeDir;
 
+function toPortablePath(value: string | undefined): string {
+  return (value ?? "").replaceAll("\\", "/");
+}
+
 function buildDiscoveryEnv(stateDir: string): NodeJS.ProcessEnv {
   return {
     OPENCLAW_STATE_DIR: stateDir,
@@ -297,7 +301,9 @@ describe("discoverOpenClawPlugins", () => {
     expect(legacy).toBeDefined();
     expect(legacy?.format).toBe("openclaw");
     expect(
-      result.diagnostics.some((entry) => entry.source?.endsWith(".claude-plugin/plugin.json")),
+      result.diagnostics.some((entry) =>
+        toPortablePath(entry.source).endsWith(".claude-plugin/plugin.json"),
+      ),
     ).toBe(true);
   });
 
@@ -318,7 +324,9 @@ describe("discoverOpenClawPlugins", () => {
     expect(legacy).toBeDefined();
     expect(legacy?.format).toBe("openclaw");
     expect(
-      result.diagnostics.some((entry) => entry.source?.endsWith(".codex-plugin/plugin.json")),
+      result.diagnostics.some((entry) =>
+        toPortablePath(entry.source).endsWith(".codex-plugin/plugin.json"),
+      ),
     ).toBe(true);
   });
 

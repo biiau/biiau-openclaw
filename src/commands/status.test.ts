@@ -168,6 +168,7 @@ const mocks = vi.hoisted(() => ({
     configSnapshot: null,
   }),
   callGateway: vi.fn().mockResolvedValue({}),
+  ensureConfiguredChannelPluginRegistryLoaded: vi.fn(),
   listAgentsForGateway: vi.fn().mockReturnValue({
     defaultId: "main",
     mainKey: "agent:main:main",
@@ -299,6 +300,9 @@ vi.mock("../gateway/call.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../gateway/call.js")>();
   return { ...actual, callGateway: mocks.callGateway };
 });
+vi.mock("../cli/plugin-registry.js", () => ({
+  ensureConfiguredChannelPluginRegistryLoaded: mocks.ensureConfiguredChannelPluginRegistryLoaded,
+}));
 vi.mock("../gateway/session-utils.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../gateway/session-utils.js")>();
   return {
@@ -421,6 +425,11 @@ describe("statusCommand", () => {
       expect.objectContaining({
         includeFilesystem: true,
         includeChannelSecurity: true,
+      }),
+    );
+    expect(mocks.ensureConfiguredChannelPluginRegistryLoaded).toHaveBeenCalledWith(
+      expect.objectContaining({
+        config: expect.any(Object),
       }),
     );
   });

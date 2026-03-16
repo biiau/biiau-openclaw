@@ -1260,7 +1260,10 @@ export function loadOpenClawPlugins(options: PluginLoadOptions = {}): PluginRegi
 
 function safeRealpathOrResolve(value: string): string {
   try {
-    return fs.realpathSync(value);
+    // Keep loader boundary checks aligned with discovery's native realpaths so
+    // Windows short/long path aliases do not turn in-bound plugin entries into
+    // synthetic ".." traversals during lexical boundary validation.
+    return fs.realpathSync.native(value);
   } catch {
     return path.resolve(value);
   }

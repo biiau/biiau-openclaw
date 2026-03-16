@@ -262,10 +262,12 @@ function loadBundleMcpConfig(params: {
 export function loadEnabledBundleMcpConfig(params: {
   workspaceDir: string;
   cfg?: OpenClawConfig;
+  env?: NodeJS.ProcessEnv;
 }): EnabledBundleMcpConfigResult {
   const registry = loadPluginManifestRegistry({
     workspaceDir: params.workspaceDir,
     config: params.cfg,
+    env: params.env,
   });
   const normalizedPlugins = normalizePluginsConfig(params.cfg?.plugins);
   const diagnostics: BundleMcpDiagnostic[] = [];

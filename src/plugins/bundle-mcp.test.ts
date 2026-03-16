@@ -32,6 +32,13 @@ describe("loadEnabledBundleMcpConfig", () => {
       process.env.USERPROFILE = homeDir;
       delete process.env.OPENCLAW_HOME;
       delete process.env.OPENCLAW_STATE_DIR;
+      const resolvedEnv = {
+        ...process.env,
+        HOME: homeDir,
+        USERPROFILE: homeDir,
+        OPENCLAW_HOME: undefined,
+        OPENCLAW_STATE_DIR: undefined,
+      };
 
       const pluginRoot = path.join(homeDir, ".openclaw", "extensions", "bundle-probe");
       const serverPath = path.join(pluginRoot, "servers", "probe.mjs");
@@ -71,6 +78,7 @@ describe("loadEnabledBundleMcpConfig", () => {
       const loaded = loadEnabledBundleMcpConfig({
         workspaceDir,
         cfg: config,
+        env: resolvedEnv,
       });
       const resolvedServerPath = await fs.realpath(serverPath);
 
@@ -91,6 +99,13 @@ describe("loadEnabledBundleMcpConfig", () => {
       process.env.USERPROFILE = homeDir;
       delete process.env.OPENCLAW_HOME;
       delete process.env.OPENCLAW_STATE_DIR;
+      const resolvedEnv = {
+        ...process.env,
+        HOME: homeDir,
+        USERPROFILE: homeDir,
+        OPENCLAW_HOME: undefined,
+        OPENCLAW_STATE_DIR: undefined,
+      };
 
       const enabledRoot = path.join(homeDir, ".openclaw", "extensions", "inline-enabled");
       const disabledRoot = path.join(homeDir, ".openclaw", "extensions", "inline-disabled");
@@ -143,6 +158,7 @@ describe("loadEnabledBundleMcpConfig", () => {
       const loaded = loadEnabledBundleMcpConfig({
         workspaceDir,
         cfg: config,
+        env: resolvedEnv,
       });
 
       expect(loaded.config.mcpServers.enabledProbe).toBeDefined();
