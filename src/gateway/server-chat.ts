@@ -41,7 +41,9 @@ function resolveHeartbeatContext(runId: string, sourceRunId?: string) {
     return primary;
   }
 
-  // Primary IS a heartbeat - check sourceRunId for context
+  // Case 3: primary exists but is not explicitly a non-heartbeat.
+  // It may be a heartbeat (isHeartbeat === true) or an untagged run (isHeartbeat === undefined).
+  // In either case, check sourceRunId for a more specific heartbeat context.
   if (sourceRunId && sourceRunId !== runId) {
     const source = getAgentRunContext(sourceRunId);
     if (source?.isHeartbeat) {
