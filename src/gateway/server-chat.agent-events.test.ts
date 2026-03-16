@@ -824,21 +824,22 @@ describe("agent event handler", () => {
 
   describe("resolveHeartbeatContext behavior", () => {
     it("does NOT suppress chat output when isHeartbeat is explicitly false (interactive user)", () => {
-      const { broadcast, chatRunState, handler } = createHarness({
+      const { broadcast, handler } = createHarness({
         now: 2_000,
+        resolveSessionKeyForRun: (runId) => {
+          if (runId === "run-interactive") {
+            return "session-interactive";
+          }
+          return undefined;
+        },
       });
-      // Register the context under the SAME runId that handler will receive
-      // This makes getAgentRunContext(return that runId) return { isHeartbeat: false }
+      // Register the context under the runId - handler uses resolveSessionKeyForRun
+      // This makes getAgentRunContext(runId) return { isHeartbeat: false }
       // which triggers Case 1: primary && primary.isHeartbeat === false
       registerAgentRunContext("run-interactive", {
         sessionKey: "session-interactive",
         isHeartbeat: false,
         verboseLevel: "off",
-      });
-      // Also add to chat registry for completeness
-      chatRunState.registry.add("run-interactive", {
-        sessionKey: "session-interactive",
-        clientRunId: "run-interactive",
       });
 
       handler({
@@ -856,8 +857,14 @@ describe("agent event handler", () => {
     });
 
     it("does NOT suppress when primary isHeartbeat is undefined (untagged run)", () => {
-      const { broadcast, chatRunState, handler } = createHarness({
+      const { broadcast, handler } = createHarness({
         now: 2_000,
+        resolveSessionKeyForRun: (runId) => {
+          if (runId === "run-untagged") {
+            return "session-untagged";
+          }
+          return undefined;
+        },
       });
       // Register without explicitly setting isHeartbeat (undefined)
       // This triggers Case 3 where primary exists but isHeartbeat is undefined
@@ -865,10 +872,6 @@ describe("agent event handler", () => {
         sessionKey: "session-untagged",
         verboseLevel: "off",
         // isHeartbeat is undefined (not set)
-      });
-      chatRunState.registry.add("run-untagged", {
-        sessionKey: "session-untagged",
-        clientRunId: "run-untagged",
       });
 
       handler({
