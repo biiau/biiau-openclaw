@@ -22,9 +22,28 @@ function resolveHeartbeatAckMaxChars(): number {
 
 function resolveHeartbeatContext(runId: string, sourceRunId?: string) {
   const primary = getAgentRunContext(runId);
-  if (primary?.isHeartbeat) {
+
+  // Case 1: run exists but is explicitly marked as NOT a heartbeat → interactive user message
+  // Don't hide output - user is actively communicating
+  if (primary && primary.isHeartbeat === false) {
     return primary;
   }
+
+  // Case 2: run is not registered (undefined) → check sourceRunId for heartbeat context
+  // This handles chat-linked runs that use synthetic clientRunId with real sourceRunId
+  if (!primary) {
+    if (sourceRunId && sourceRunId !== runId) {
+      const source = getAgentRunContext(sourceRunId);
+      if (source?.isHeartbeat) {
+        return source;
+      }
+    }
+    return primary;
+  }
+
+  // Case 3: primary exists but is not explicitly a non-heartbeat.
+  // It may be a heartbeat (isHeartbeat === true) or an untagged run (isHeartbeat === undefined).
+  // In either case, check sourceRunId for a more specific heartbeat context.
   if (sourceRunId && sourceRunId !== runId) {
     const source = getAgentRunContext(sourceRunId);
     if (source?.isHeartbeat) {

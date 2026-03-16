@@ -195,6 +195,7 @@ describe("agent event handler", () => {
       " NO_REPLY  ",
     );
     expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
+    nowSpy.mockRestore();
     expect(sessionChatCalls(nodeSendToSession)).toHaveLength(0);
     nowSpy?.mockRestore();
   });
@@ -820,5 +821,120 @@ describe("agent event handler", () => {
     expect(payload.message?.content?.[0]?.text).toBe(
       "Disk usage crossed 95 percent on /data and needs cleanup now.",
     );
+  });
+
+  describe("resolveHeartbeatContext behavior", () => {
+    it("does NOT suppress chat output when isHeartbeat is explicitly false (interactive user)", () => {
+      const { broadcast, handler, nowSpy } = createHarness({
+        now: 2_000,
+        resolveSessionKeyForRun: (runId) => {
+          if (runId === "run-interactive") {
+            return "session-interactive";
+          }
+          return undefined;
+        },
+      });
+      // Register the context under the runId - handler uses resolveSessionKeyForRun
+      // This makes getAgentRunContext(runId) return { isHeartbeat: false }
+      // which triggers Case 1: primary && primary.isHeartbeat === false
+      registerAgentRunContext("run-interactive", {
+        sessionKey: "session-interactive",
+        isHeartbeat: false,
+        verboseLevel: "off",
+      });
+
+      handler({
+        runId: "run-interactive",
+        seq: 1,
+        stream: "assistant",
+        ts: Date.now(),
+        data: {
+          text: "Hello user!",
+        },
+      });
+
+      // Should NOT be suppressed - this is Case 1: primary.isHeartbeat === false
+      expect(chatBroadcastCalls(broadcast)).toHaveLength(1);
+      nowSpy.mockRestore();
+    });
+
+    it("does NOT suppress when primary isHeartbeat is undefined (untagged run)", () => {
+      const { broadcast, handler, nowSpy } = createHarness({
+        now: 2_000,
+        resolveSessionKeyForRun: (runId) => {
+          if (runId === "run-untagged") {
+            return "session-untagged";
+          }
+          return undefined;
+        },
+      });
+      // Register without explicitly setting isHeartbeat (undefined)
+      // This triggers Case 3 where primary exists but isHeartbeat is undefined
+      registerAgentRunContext("run-untagged", {
+        sessionKey: "session-untagged",
+        verboseLevel: "off",
+        // isHeartbeat is undefined (not set)
+      });
+
+      handler({
+        runId: "run-untagged",
+        seq: 1,
+        stream: "assistant",
+        ts: Date.now(),
+        data: {
+          text: "Some response",
+        },
+      });
+
+      // Should NOT be suppressed - untagged runs are treated as interactive
+      expect(chatBroadcastCalls(broadcast)).toHaveLength(1);
+      nowSpy.mockRestore();
+    });
+
+    it("suppresses chat output when primary is undefined but sourceRunId has isHeartbeat: true", () => {
+      const { broadcast, chatRunState, handler, nowSpy } = createHarness({
+        now: 2_000,
+        resolveSessionKeyForRun: (runId) => {
+          // Return undefined for primary runId - triggers Case 2 (!primary)
+          if (runId === "client-run") {
+            return undefined;
+          }
+          // Return session for source runId
+          if (runId === "source-run") {
+            return "session-source";
+          }
+          return undefined;
+        },
+      });
+      // Register only the source run with isHeartbeat: true
+      registerAgentRunContext("source-run", {
+        sessionKey: "session-source",
+        isHeartbeat: true,
+        verboseLevel: "off",
+      });
+      // Set up chat-link mapping: source-run -> client-run
+      // This creates the scenario where evt.runId="source-run" but clientRunId="client-run"
+      // and shouldHideHeartbeatChatOutput("client-run", "source-run") is called
+      chatRunState.registry.add("source-run", {
+        sessionKey: "session-source",
+        clientRunId: "client-run",
+      });
+
+      // Pass evt.runId = "source-run", which triggers the sourceRunId path
+      handler({
+        runId: "source-run",
+        seq: 1,
+        stream: "assistant",
+        ts: Date.now(),
+        data: {
+          text: "HEARTBEAT_OK some text",
+        },
+        // No sourceRunId field in event - it's derived from evt.runId via chat-link
+      });
+
+      // Should be suppressed - sourceRunId (derived from evt.runId) has isHeartbeat: true (Case 2)
+      expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
+      nowSpy.mockRestore();
+    });
   });
 });
