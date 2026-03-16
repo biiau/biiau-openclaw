@@ -9,11 +9,12 @@ import * as slackSdk from "openclaw/plugin-sdk/slack";
 import * as telegramSdk from "openclaw/plugin-sdk/telegram";
 import * as whatsappSdk from "openclaw/plugin-sdk/whatsapp";
 import { describe, expect, it } from "vitest";
+// @ts-ignore
 import { pluginSdkSubpaths } from "../../scripts/lib/plugin-sdk-entries.mjs";
 
 const importPluginSdkSubpath = (specifier: string) => import(/* @vite-ignore */ specifier);
 
-const bundledExtensionSubpathLoaders = pluginSdkSubpaths.map((id) => ({
+const bundledExtensionSubpathLoaders = (pluginSdkSubpaths as string[]).map((id) => ({
   id,
   load: () => importPluginSdkSubpath(`openclaw/plugin-sdk/${id}`),
 }));
