@@ -195,6 +195,7 @@ describe("agent event handler", () => {
       " NO_REPLY  ",
     );
     expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
+    nowSpy.mockRestore();
     expect(sessionChatCalls(nodeSendToSession)).toHaveLength(0);
     nowSpy?.mockRestore();
   });
@@ -700,6 +701,7 @@ describe("agent event handler", () => {
     emitLifecycleEnd(handler, "run-hidden", 2);
 
     expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
+    nowSpy.mockRestore();
     expect(nodeSendToSession).not.toHaveBeenCalled();
   });
 
@@ -777,6 +779,7 @@ describe("agent event handler", () => {
     });
 
     expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
+    nowSpy.mockRestore();
     expect(sessionChatCalls(nodeSendToSession)).toHaveLength(0);
 
     emitLifecycleEnd(handler, "run-heartbeat");
@@ -824,11 +827,7 @@ describe("agent event handler", () => {
 
   describe("resolveHeartbeatContext behavior", () => {
     it("does NOT suppress chat output when isHeartbeat is explicitly false (interactive user)", () => {
-      const {
-        broadcast,
-        handler,
-        nowSpy: _nowSpy,
-      } = createHarness({
+      const { broadcast, handler, nowSpy } = createHarness({
         now: 2_000,
         resolveSessionKeyForRun: (runId) => {
           if (runId === "run-interactive") {
@@ -858,14 +857,11 @@ describe("agent event handler", () => {
 
       // Should NOT be suppressed - this is Case 1: primary.isHeartbeat === false
       expect(chatBroadcastCalls(broadcast)).toHaveLength(1);
+      nowSpy.mockRestore();
     });
 
     it("does NOT suppress when primary isHeartbeat is undefined (untagged run)", () => {
-      const {
-        broadcast,
-        handler,
-        nowSpy: _nowSpy,
-      } = createHarness({
+      const { broadcast, handler, nowSpy } = createHarness({
         now: 2_000,
         resolveSessionKeyForRun: (runId) => {
           if (runId === "run-untagged") {
@@ -894,15 +890,11 @@ describe("agent event handler", () => {
 
       // Should NOT be suppressed - untagged runs are treated as interactive
       expect(chatBroadcastCalls(broadcast)).toHaveLength(1);
+      nowSpy.mockRestore();
     });
 
     it("suppresses chat output when primary is undefined but sourceRunId has isHeartbeat: true", () => {
-      const {
-        broadcast,
-        chatRunState,
-        handler,
-        nowSpy: _nowSpy,
-      } = createHarness({
+      const { broadcast, chatRunState, handler, nowSpy } = createHarness({
         now: 2_000,
         resolveSessionKeyForRun: (runId) => {
           // Return undefined for primary runId - triggers Case 2 (!primary)
@@ -944,6 +936,7 @@ describe("agent event handler", () => {
 
       // Should be suppressed - sourceRunId (derived from evt.runId) has isHeartbeat: true (Case 2)
       expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
+      nowSpy.mockRestore();
     });
   });
 });
