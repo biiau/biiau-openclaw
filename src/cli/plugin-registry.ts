@@ -1,7 +1,9 @@
 import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "../agents/agent-scope.js";
 import { listPotentialConfiguredChannelIds } from "../channels/config-presence.js";
+import type { OpenClawConfig } from "../config/config.js";
 import { loadConfig } from "../config/config.js";
 import { createSubsystemLogger } from "../logging.js";
+import { normalizePluginsConfig, resolveEffectiveEnableState } from "../plugins/config-state.js";
 import { loadOpenClawPlugins } from "../plugins/loader.js";
 import { loadPluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { getActivePluginRegistry } from "../plugins/runtime.js";
@@ -26,7 +28,7 @@ function scopeRank(scope: typeof pluginRegistryLoaded): number {
 }
 
 function resolveChannelPluginIds(params: {
-  config: ReturnType<typeof loadConfig>;
+  config: OpenClawConfig;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
 }): string[] {
@@ -40,20 +42,50 @@ function resolveChannelPluginIds(params: {
 }
 
 function resolveConfiguredChannelPluginIds(params: {
-  config: ReturnType<typeof loadConfig>;
+  config: OpenClawConfig;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
 }): string[] {
+  const normalizedPlugins = normalizePluginsConfig(params.config.plugins);
   const configuredChannelIds = new Set(
     listPotentialConfiguredChannelIds(params.config, params.env).map((id) => id.trim()),
   );
+  for (const pluginId of normalizedPlugins.allow) {
+    configuredChannelIds.add(pluginId);
+  }
+  for (const [pluginId, entry] of Object.entries(normalizedPlugins.entries)) {
+    if (entry.enabled === true) {
+      configuredChannelIds.add(pluginId);
+    }
+  }
   if (configuredChannelIds.size === 0) {
     return [];
   }
-  return resolveChannelPluginIds(params).filter((pluginId) => configuredChannelIds.has(pluginId));
+
+  return loadPluginManifestRegistry({
+    config: params.config,
+    workspaceDir: params.workspaceDir,
+    env: params.env,
+  })
+    .plugins.filter((plugin) => plugin.channels.length > 0)
+    .filter((plugin) => configuredChannelIds.has(plugin.id))
+    .filter((plugin) =>
+      resolveEffectiveEnableState({
+        id: plugin.id,
+        origin: plugin.origin,
+        config: normalizedPlugins,
+        rootConfig: params.config,
+      }).enabled,
+    )
+    .map((plugin) => plugin.id);
 }
 
-export function ensurePluginRegistryLoaded(options?: { scope?: PluginRegistryScope }): void {
+export function ensurePluginRegistryLoaded(options?: {
+  scope?: PluginRegistryScope;
+  config?: OpenClawConfig;
+  workspaceDir?: string;
+  env?: NodeJS.ProcessEnv;
+}): void {
   const scope = options?.scope ?? "all";
   if (scopeRank(pluginRegistryLoaded) >= scopeRank(scope)) {
     return;
@@ -69,8 +101,28 @@ export function ensurePluginRegistryLoaded(options?: { scope?: PluginRegistrySco
     pluginRegistryLoaded = "all";
     return;
   }
-  const config = loadConfig();
-  const workspaceDir = resolveAgentWorkspaceDir(config, resolveDefaultAgentId(config));
+  const config = options?.config ?? loadConfig();
+  const workspaceDir =
+    options?.workspaceDir ?? resolveAgentWorkspaceDir(config, resolveDefaultAgentId(config));
+  const env = options?.env ?? process.env;
+  const onlyPluginIds =
+    scope === "configured-channels"
+      ? resolveConfiguredChannelPluginIds({
+          config,
+          workspaceDir,
+          env,
+        })
+      : scope === "channels"
+        ? resolveChannelPluginIds({
+            config,
+            workspaceDir,
+            env,
+          })
+        : undefined;
+  if (onlyPluginIds && onlyPluginIds.length === 0) {
+    pluginRegistryLoaded = scope;
+    return;
+  }
   const logger: PluginLogger = {
     info: (msg) => log.info(msg),
     warn: (msg) => log.warn(msg),
@@ -80,24 +132,22 @@ export function ensurePluginRegistryLoaded(options?: { scope?: PluginRegistrySco
   loadOpenClawPlugins({
     config,
     workspaceDir,
+    env,
     logger,
-    ...(scope === "configured-channels"
-      ? {
-          onlyPluginIds: resolveConfiguredChannelPluginIds({
-            config,
-            workspaceDir,
-            env: process.env,
-          }),
-        }
-      : scope === "channels"
-        ? {
-            onlyPluginIds: resolveChannelPluginIds({
-              config,
-              workspaceDir,
-              env: process.env,
-            }),
-          }
-        : {}),
+    ...(onlyPluginIds ? { onlyPluginIds } : {}),
   });
   pluginRegistryLoaded = scope;
+}
+
+export function ensureConfiguredChannelPluginRegistryLoaded(options: {
+  config: OpenClawConfig;
+  workspaceDir?: string;
+  env?: NodeJS.ProcessEnv;
+}): void {
+  ensurePluginRegistryLoaded({
+    scope: "configured-channels",
+    config: options.config,
+    workspaceDir: options.workspaceDir,
+    env: options.env,
+  });
 }

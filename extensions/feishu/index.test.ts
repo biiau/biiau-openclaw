@@ -1,5 +1,6 @@
 import type { OpenClawPluginApi } from "openclaw/plugin-sdk/feishu";
 import { describe, expect, it, vi } from "vitest";
+import { createTestPluginApi } from "../test-utils/plugin-api.js";
 
 const registerFeishuDocToolsMock = vi.hoisted(() => vi.fn());
 const registerFeishuChatToolsMock = vi.hoisted(() => vi.fn());
@@ -46,12 +47,15 @@ describe("feishu plugin register", () => {
   it("registers the Feishu channel, tools, and subagent hooks", async () => {
     const { default: plugin } = await import("./index.js");
     const registerChannel = vi.fn();
-    const api = {
+    const api = createTestPluginApi({
+      id: "feishu",
+      name: "Feishu",
+      source: "test",
       runtime: { log: vi.fn() },
       registerChannel,
-      on: vi.fn(),
       config: {},
-    } as unknown as OpenClawPluginApi;
+      registrationMode: "full",
+    }) as OpenClawPluginApi;
 
     plugin.register(api);
 

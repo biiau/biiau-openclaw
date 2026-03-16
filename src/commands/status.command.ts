@@ -1,4 +1,5 @@
 import { formatCliCommand } from "../cli/command-format.js";
+import { ensureConfiguredChannelPluginRegistryLoaded } from "../cli/plugin-registry.js";
 import { withProgress } from "../cli/progress.js";
 import { resolveGatewayPort } from "../config/config.js";
 import { buildGatewayConnectionDetails, callGateway } from "../gateway/call.js";
@@ -91,13 +92,18 @@ export async function statusCommand(
     runtime,
   );
   const securityAudit = opts.json
-    ? await runSecurityAudit({
-        config: scan.cfg,
-        sourceConfig: scan.sourceConfig,
-        deep: false,
-        includeFilesystem: true,
-        includeChannelSecurity: true,
-      })
+    ? await (() => {
+        ensureConfiguredChannelPluginRegistryLoaded({
+          config: scan.cfg,
+        });
+        return runSecurityAudit({
+          config: scan.cfg,
+          sourceConfig: scan.sourceConfig,
+          deep: false,
+          includeFilesystem: true,
+          includeChannelSecurity: true,
+        });
+      })()
     : await withProgress(
         {
           label: "Running security audit…",
