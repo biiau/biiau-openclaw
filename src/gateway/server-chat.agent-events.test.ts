@@ -701,7 +701,6 @@ describe("agent event handler", () => {
     emitLifecycleEnd(handler, "run-hidden", 2);
 
     expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
-    nowSpy.mockRestore();
     expect(nodeSendToSession).not.toHaveBeenCalled();
   });
 
@@ -779,7 +778,6 @@ describe("agent event handler", () => {
     });
 
     expect(chatBroadcastCalls(broadcast)).toHaveLength(0);
-    nowSpy.mockRestore();
     expect(sessionChatCalls(nodeSendToSession)).toHaveLength(0);
 
     emitLifecycleEnd(handler, "run-heartbeat");
