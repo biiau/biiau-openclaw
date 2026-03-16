@@ -26,6 +26,7 @@ export type NormalizedPluginsConfig = {
 export const BUNDLED_ENABLED_BY_DEFAULT = new Set<string>([
   "anthropic",
   "byteplus",
+  "clawapi",
   "cloudflare-ai-gateway",
   "device-pair",
   "github-copilot",

@@ -5,6 +5,7 @@ import { applyGoogleGeminiModelDefault } from "../../google-gemini-model-default
 import { applyPrimaryModel } from "../../model-picker.js";
 import {
   applyAuthProfileConfig,
+  applyClawApiConfig,
   applyHuggingfaceConfig,
   applyKilocodeConfig,
   applyKimiCodeConfig,
@@ -25,6 +26,7 @@ import {
   applyXaiConfig,
   applyXiaomiConfig,
   setAnthropicApiKey,
+  setClawApiKey,
   setGeminiApiKey,
   setHuggingfaceApiKey,
   setKilocodeApiKey,
@@ -97,6 +99,23 @@ function buildSimpleApiKeyAuthChoices(params: { opts: OnboardOptions }): SimpleA
           provider: "anthropic",
           mode: "api_key",
         }),
+    },
+    {
+      authChoices: ["clawapi-api-key"],
+      provider: "clawapi",
+      flagValue: params.opts.clawapiApiKey,
+      flagName: "--clawapi-api-key",
+      envVar: "CLAWAPI_KEY",
+      profileId: "clawapi:default",
+      setCredential: withStorage(setClawApiKey),
+      applyConfig: (cfg) =>
+        applyClawApiConfig(
+          applyAuthProfileConfig(cfg, {
+            profileId: "clawapi:default",
+            provider: "clawapi",
+            mode: "api_key",
+          }),
+        ),
     },
     {
       authChoices: ["gemini-api-key"],

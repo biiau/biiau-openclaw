@@ -3,6 +3,7 @@ import type { AuthChoice, OnboardOptions } from "./onboard-types.js";
 type OnboardProviderAuthOptionKey = keyof Pick<
   OnboardOptions,
   | "anthropicApiKey"
+  | "clawapiApiKey"
   | "openaiApiKey"
   | "mistralApiKey"
   | "openrouterApiKey"
@@ -46,6 +47,13 @@ export const ONBOARD_PROVIDER_AUTH_FLAGS: ReadonlyArray<OnboardProviderAuthFlag>
     cliFlag: "--anthropic-api-key",
     cliOption: "--anthropic-api-key <key>",
     description: "Anthropic API key",
+  },
+  {
+    optionKey: "clawapiApiKey",
+    authChoice: "clawapi-api-key",
+    cliFlag: "--clawapi-api-key",
+    cliOption: "--clawapi-api-key <key>",
+    description: "ClawAPI API key",
   },
   {
     optionKey: "openaiApiKey",
