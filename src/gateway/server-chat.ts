@@ -29,9 +29,15 @@ function resolveHeartbeatContext(runId: string, sourceRunId?: string) {
     return primary;
   }
 
-  // Case 2: run is not registered (undefined) → return primary, skip sourceRunId check
-  // An unregistered run should never be treated as a heartbeat
+  // Case 2: run is not registered (undefined) → check sourceRunId for heartbeat context
+  // This handles chat-linked runs that use synthetic clientRunId with real sourceRunId
   if (!primary) {
+    if (sourceRunId && sourceRunId !== runId) {
+      const source = getAgentRunContext(sourceRunId);
+      if (source?.isHeartbeat) {
+        return source;
+      }
+    }
     return primary;
   }
 
