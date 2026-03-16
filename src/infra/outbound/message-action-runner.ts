@@ -753,6 +753,16 @@ export async function runMessageAction(
       accountId = boundAccountIds[0];
     }
   }
+  if (!accountId) {
+    // Keep generic send/poll paths aligned with channel-native actions that
+    // already resolve their configured default account internally.
+    const pluginDefaultAccountId = resolveOutboundChannelPlugin({ channel, cfg })
+      ?.config.defaultAccountId?.(cfg)
+      ?.trim();
+    if (pluginDefaultAccountId) {
+      accountId = pluginDefaultAccountId;
+    }
+  }
   if (accountId) {
     params.accountId = accountId;
   }
