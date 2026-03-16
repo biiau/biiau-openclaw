@@ -86,7 +86,7 @@ export function normalizeReplyPayload(
   // This is a safety net covering all channel outbound paths (Telegram, Discord,
   // Slack, Signal, etc.) so internal context never leaks to end users.
   if (text) {
-    text = stripRelevantMemoriesTags(text).trimStart();
+    text = stripRelevantMemoriesTags(text);
   }
   if (!text?.trim() && !hasMedia && !hasChannelData) {
     opts.onSkip?.("empty");
