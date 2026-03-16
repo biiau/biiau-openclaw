@@ -10,6 +10,7 @@ type AuthChoiceFlag = {
 type AuthChoiceFlagOptions = Pick<
   OnboardOptions,
   | "anthropicApiKey"
+  | "clawapiApiKey"
   | "geminiApiKey"
   | "openaiApiKey"
   | "mistralApiKey"

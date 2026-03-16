@@ -10,6 +10,7 @@ const log = createSubsystemLogger("plugins");
 const BUNDLED_PROVIDER_ALLOWLIST_COMPAT_PLUGIN_IDS = [
   "anthropic",
   "byteplus",
+  "clawapi",
   "cloudflare-ai-gateway",
   "copilot-proxy",
   "github-copilot",

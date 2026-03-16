@@ -6,6 +6,8 @@ import type { ApplyAuthChoiceParams, ApplyAuthChoiceResult } from "./auth-choice
 import type { ApiKeyStorageOptions } from "./onboard-auth.credentials.js";
 import {
   applyAuthProfileConfig,
+  applyClawApiConfig,
+  applyClawApiProviderConfig,
   applyKilocodeConfig,
   applyKilocodeProviderConfig,
   applyKimiCodeConfig,
@@ -38,6 +40,7 @@ import {
   applyVercelAiGatewayProviderConfig,
   applyXiaomiConfig,
   applyXiaomiProviderConfig,
+  CLAWAPI_DEFAULT_MODEL_REF,
   KILOCODE_DEFAULT_MODEL_REF,
   KIMI_CODING_MODEL_REF,
   LITELLM_DEFAULT_MODEL_REF,
@@ -45,6 +48,7 @@ import {
   MODELSTUDIO_DEFAULT_MODEL_REF,
   MOONSHOT_DEFAULT_MODEL_REF,
   QIANFAN_DEFAULT_MODEL_REF,
+  setClawApiKey,
   setKilocodeApiKey,
   setKimiCodingApiKey,
   setLitellmApiKey,
@@ -115,6 +119,24 @@ type SimpleApiKeyProviderFlow = {
 };
 
 const SIMPLE_API_KEY_PROVIDER_FLOWS: Partial<Record<AuthChoice, SimpleApiKeyProviderFlow>> = {
+  "clawapi-api-key": {
+    provider: "clawapi",
+    profileId: "clawapi:default",
+    expectedProviders: ["clawapi"],
+    envLabel: "CLAWAPI_KEY",
+    promptMessage: "Enter ClawAPI API key",
+    setCredential: setClawApiKey,
+    defaultModel: CLAWAPI_DEFAULT_MODEL_REF,
+    applyDefaultConfig: applyClawApiConfig,
+    applyProviderConfig: applyClawApiProviderConfig,
+    noteDefault: CLAWAPI_DEFAULT_MODEL_REF,
+    noteMessage: [
+      "ClawAPI is a crypto-native multi-model API gateway.",
+      "One key gives you access to 8 models including GPT-5.4, Claude Opus 4.6, and Gemini 3.1 Pro.",
+      "Get your API key at: https://clawapi.org",
+    ].join("\n"),
+    noteTitle: "ClawAPI",
+  },
   "ai-gateway-api-key": {
     provider: "vercel-ai-gateway",
     profileId: "vercel-ai-gateway:default",

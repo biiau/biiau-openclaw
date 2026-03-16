@@ -1,0 +1,12 @@
+{
+  "id": "clawapi",
+  "providers": ["clawapi"],
+  "providerAuthEnvVars": {
+    "clawapi": ["CLAWAPI_KEY"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

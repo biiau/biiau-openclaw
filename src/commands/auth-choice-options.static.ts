@@ -41,6 +41,12 @@ export const AUTH_CHOICE_GROUP_DEFS: {
     choices: ["chutes"],
   },
   {
+    value: "clawapi",
+    label: "ClawAPI",
+    hint: "Crypto-native multi-model gateway (8 models)",
+    choices: ["clawapi-api-key"],
+  },
+  {
     value: "minimax",
     label: "MiniMax",
     hint: "M2.5 (recommended)",
